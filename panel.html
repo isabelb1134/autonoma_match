@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#1D1B19">
+<meta name="robots" content="noindex, nofollow">
+<title>Autónoma Match · Panel del personal</title>
+<style>
+  :root{ color-scheme:only light; --o:#FF6B00; --o-osc:#B84A00; --o-suave:#FFF0E5; --tinta:#1D1B19; --gris:#625C57; --linea:#ECE3DC; --fondo:#F7F3EF;
+         --ok:#18794E; --ok-suave:#E3F5EC; --error:#C62828; --error-suave:#FDECEC; --azul:#2457C5; --azul-suave:#E8EFFD; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--fondo);color:var(--tinta);font-size:15px}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  .oculto{display:none!important}
+  /* Acceso */
+  .login{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login .caja{background:#fff;border-radius:24px;padding:28px;width:min(100%,380px);box-shadow:0 20px 50px rgba(0,0,0,.12);text-align:center}
+  .login h1{margin:0 0 4px;font-size:22px} .login p{margin:0 0 16px;color:var(--gris)}
+  .puntos{display:flex;justify-content:center;gap:12px;margin:10px 0 6px}
+  .puntos i{width:16px;height:16px;border-radius:50%;border:2px solid var(--o);display:block}
+  .puntos i.on{background:var(--o)}
+  .puntos.mal{animation:sac .35s} @keyframes sac{25%,75%{transform:translateX(-8px)}50%{transform:translateX(8px)}}
+  .err{color:var(--error);font-weight:700;min-height:22px;font-size:14px;margin-bottom:6px}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pad button{height:58px;border-radius:14px;background:#F3EEEA;font-size:24px;font-weight:700}
+  .pad button:active{background:#E8E0D9}
+  .pad .fn{font-size:14px;color:var(--o-osc);background:var(--o-suave)}
+  /* Estructura */
+  header{position:sticky;top:0;z-index:5;background:var(--tinta);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header b{font-size:16px} header .esp{flex:1}
+  .vivo{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.9}
+  .vivo::before{content:'';width:8px;height:8px;border-radius:50%;background:#3DDC84;box-shadow:0 0 0 3px rgba(61,220,132,.25)}
+  .vivo.mal::before{background:#FF6B6B;box-shadow:0 0 0 3px rgba(255,107,107,.25)}
+  .hbtn{background:rgba(255,255,255,.12);color:#fff;padding:7px 12px;border-radius:999px;font-weight:600;font-size:13px;text-decoration:none}
+  nav{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--linea);padding:6px 10px;position:sticky;top:48px;z-index:4}
+  nav button{padding:9px 14px;border-radius:999px;font-weight:700;color:var(--gris);white-space:nowrap;display:flex;align-items:center;gap:6px}
+  nav button[aria-selected="true"]{background:var(--o);color:#fff}
+  nav .n{background:var(--error);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
+  main{max-width:1200px;margin:0 auto;padding:16px}
+  .fecha{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .fecha button{background:#fff;border:1px solid var(--linea);border-radius:10px;padding:8px 12px;font-weight:700}
+  .fecha strong{font-size:17px;min-width:220px;text-align:center}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+  .kpi{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .kpi b{display:block;font-size:30px;color:var(--o-osc);line-height:1.1} .kpi span{color:var(--gris);font-size:13px;font-weight:600}
+  .card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.04);margin-bottom:14px}
+  .card h3{margin:0 0 10px;font-size:16px}
+  .barras .f{display:grid;grid-template-columns:180px 1fr 40px;gap:10px;align-items:center;margin:6px 0;font-size:13px}
+  .barras .b{height:12px;border-radius:6px;background:var(--o-suave);overflow:hidden} .barras .b i{display:block;height:100%;background:var(--o);border-radius:6px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--linea);text-align:left;vertical-align:top}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--gris)}
+  .tw{overflow-x:auto}
+  .etq{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#EFEAE6;color:var(--gris);margin:1px 2px 1px 0;white-space:nowrap}
+  .etq.ok{background:var(--ok-suave);color:var(--ok)} .etq.er{background:var(--error-suave);color:var(--error)} .etq.o{background:var(--o-suave);color:var(--o-osc)} .etq.az{background:var(--azul-suave);color:var(--azul)}
+  .mini{padding:6px 10px;border-radius:9px;font-weight:700;font-size:12px;border:1px solid var(--linea);background:#fff}
+  .mini.ok{background:var(--ok-suave);color:var(--ok);border-color:#BFE6D1} .mini.er{background:var(--error-suave);color:var(--error);border-color:#F3C4C4} .mini.o{background:var(--o);color:#fff;border-color:var(--o)}
+  .bloque{border-left:4px solid var(--o);padding:8px 12px;margin:8px 0;background:#FFFBF8;border-radius:0 10px 10px 0}
+  .bloque .h{font-weight:800}
+  .vacio{color:var(--gris);text-align:center;padding:24px}
+  .turno-grande{font-size:42px;font-weight:900;color:var(--o)}
+  .firma-img{height:34px;max-width:110px;object-fit:contain;background:#fff;border:1px solid var(--linea);border-radius:6px}
+  .demo{background:#FFF4CC;color:#7A5A00;font-weight:700;padding:3px 9px;border-radius:999px;font-size:11px}
+.fecha strong::first-letter{text-transform:uppercase}
+  code{background:#F3EEEA;padding:1px 6px;border-radius:6px}
+  @media (max-width:560px){ .barras .f{grid-template-columns:110px 1fr 30px} .fecha strong{min-width:0;flex:1} }
+</style>
+</head>
+<body>
+
+<section class="login" id="login">
+  <div class="caja">
+    <h1>Panel del personal</h1>
+    <p>Autónoma Match · ingresa tu PIN de 6 dígitos</p>
+    <div class="puntos" id="puntos"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="err" id="err"></div>
+    <div class="pad" id="pad"></div>
+    <p id="demoPin" class="oculto" style="margin-top:14px;font-size:12px">Modo demostración · PIN de prueba: <code>739154</code></p>
+  </div>
+</section>
+
+<div id="app" class="oculto">
+  <header>
+    <b>Autónoma Match · Panel</b><span id="demoTag" class="demo oculto">DEMOSTRACIÓN</span>
+    <span class="esp"></span>
+    <span class="vivo" id="vivo">En vivo</span>
+    <a class="hbtn oculto" id="hoja" target="_blank" rel="noopener">Abrir hoja</a>
+    <button class="hbtn" id="salir" type="button">Bloquear</button>
+  </header>
+  <nav id="tabs" role="tablist"></nav>
+  <main id="main"></main>
+</div>
+
+<script src="comun.js"></script>
+<script>
+(function(){
+  'use strict';
+  var M = window.MATCH, C = M.CONFIG, U = M.util, esc = U.esc;
+  var $ = function(id){ return document.getElementById(id); };
+  var token = null, datos = null, tab = 'resumen', fecha = U.iso(U.hoy()), ultimo = 0, tRefresco, tBloqueo;
+  var CORTO = { DNI:'DNI', CE:'C.E.', PAS:'Pas.' };
+
+  /* ---------- Acceso con PIN ---------- */
+  var pin = '';
+  (function(){
+    var p = $('pad'), h = '';
+    '123456789'.split('').forEach(function(d){ h += '<button type="button" data-d="' + d + '">' + d + '</button>'; });
+    h += '<button type="button" class="fn" data-d="C">Limpiar</button><button type="button" data-d="0">0</button><button type="button" class="fn" data-d="B">Borrar</button>';
+    p.innerHTML = h;
+    p.addEventListener('click', function(e){ var b = e.target.closest('[data-d]'); if(b) tecla(b.dataset.d); });
+    document.addEventListener('keydown', function(e){
+      if(token) return;
+      if(/^\d$/.test(e.key)) tecla(e.key); else if(e.key === 'Backspace') tecla('B');
+    });
+    if(M.demo){ $('demoPin').classList.remove('oculto'); $('demoTag').classList.remove('oculto'); }
+    if(C.HOJA_URL){ $('hoja').href = C.HOJA_URL; $('hoja').classList.remove('oculto'); }
+  })();
+  function puntos(){ var i = $('puntos').children; for(var k = 0; k < 6; k++) i[k].classList.toggle('on', k < pin.length); }
+  function tecla(d){
+    if(d === 'B') pin = pin.slice(0, -1); else if(d === 'C') pin = ''; else if(pin.length < 6) pin += d;
+    $('err').textContent = ''; puntos();
+    if(pin.length === 6){
+      var intento = pin;
+      M.api('panel.login', { pin:intento }).then(function(r){
+        if(r.ok){ token = r.datos.token; pin = ''; puntos(); entrar(); }
+        else { $('err').textContent = r.error; $('puntos').classList.add('mal'); setTimeout(function(){ $('puntos').classList.remove('mal'); pin = ''; puntos(); }, 400); }
+      });
+    }
+  }
+  function entrar(){ $('login').classList.add('oculto'); $('app').classList.remove('oculto'); pintarTabs(); refrescar(); programar(); actividad(); }
+  function bloquear(msg){
+    token = null; datos = null; clearInterval(tRefresco); clearTimeout(tBloqueo);
+    $('app').classList.add('oculto'); $('login').classList.remove('oculto'); $('err').textContent = msg || '';
+  }
+  $('salir').onclick = function(){ bloquear(); };
+  // Se bloquea solo tras 15 minutos sin uso
+  function actividad(){ clearTimeout(tBloqueo); if(token) tBloqueo = setTimeout(function(){ bloquear('Sesión bloqueada por inactividad.'); }, 15 * 60000); }
+  ['pointerdown', 'keydown'].forEach(function(ev){ document.addEventListener(ev, actividad, true); });
+
+  /* ---------- Datos en tiempo real ---------- */
+  function refrescar(){
+    return M.api('panel.datos', { token:token }).then(function(r){
+      if(!r.ok){ if(/Sesi[oó]n/.test(r.error)) return bloquear(r.error); $('vivo').classList.add('mal'); $('vivo').textContent = 'Sin conexión'; return; }
+      datos = r.datos; ultimo = Date.now(); $('vivo').classList.remove('mal'); pintarTabs(); pintar();
+    });
+  }
+  function programar(){
+    clearInterval(tRefresco);
+    tRefresco = setInterval(function(){
+      if(!token) return;
+      var s = Math.round((Date.now() - ultimo) / 1000);
+      if(s >= C.REFRESCO_PANEL_SEG) refrescar();
+      $('vivo').textContent = 'En vivo · hace ' + Math.min(s, C.REFRESCO_PANEL_SEG) + ' s';
+    }, 1000);
+  }
+  // En modo demostración, los cambios hechos en la pantalla llegan al instante
+  window.addEventListener('storage', function(e){ if(token && e.key === 'match_demo_db_v1') refrescar(); });
+
+  /* ---------- Pestañas ---------- */
+  var TABS = [['resumen', 'Resumen'], ['reservas', 'Reservas'], ['turnos', 'Turnos'], ['visitas', 'Visitas'], ['talleres', 'Talleres'], ['ensayos', 'Ensayos'], ['elencos', 'Elencos'], ['sugerencias', 'Sugerencias']];
+  function pintarTabs(){
+    var espera = datos ? datos.turnos.filter(function(t){ return t.estado === 'espera'; }).length : 0;
+    $('tabs').innerHTML = TABS.map(function(t){
+      return '<button role="tab" type="button" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + (t[0] === 'turnos' && espera ? ' <span class="n">' + espera + '</span>' : '') + '</button>';
+    }).join('');
+    $('tabs').querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ tab = b.dataset.t; pintarTabs(); pintar(); }; });
+  }
+
+  /* ---------- Utilidades ---------- */
+  function delDia(arr, campo){ return arr.filter(function(x){ return String(x[campo] || '').slice(0, 10) === fecha || (campo === 'inicio' && U.iso(new Date(x.inicio)) === fecha) || (campo === 'creado' && U.iso(new Date(x.creado)) === fecha); }); }
+  function hora(isoStr){ var d = new Date(isoStr); return U.pad2(d.getHours()) + ':' + U.pad2(d.getMinutes()); }
+  function persona(p){ return esc(p.nombre || '—') + '<br><small style="color:var(--gris)">' + (CORTO[p.tipo] || p.tipo) + ' ' + esc(p.doc) + '</small>'; }
+  function barraFecha(){
+    return '<div class="fecha"><button type="button" data-df="-1">‹ Anterior</button><strong>' + esc(U.fechaLarga(fecha)) + '</strong><button type="button" data-df="1">Siguiente ›</button>' +
+      (fecha !== U.iso(U.hoy()) ? '<button type="button" data-df="0">Hoy</button>' : '') + '</div>';
+  }
+  function enlazarFecha(){
+    document.querySelectorAll('[data-df]').forEach(function(b){ b.onclick = function(){ var n = +b.dataset.df; fecha = n === 0 ? U.iso(U.hoy()) : U.iso(U.sumarDias(U.deISO(fecha), n)); pintar(); }; });
+  }
+  function barras(obj){
+    var claves = Object.keys(obj).sort(function(a, b){ return obj[b] - obj[a]; }), max = Math.max.apply(null, claves.map(function(k){ return obj[k]; }).concat([1]));
+    return claves.length ? '<div class="barras">' + claves.map(function(k){ return '<div class="f"><span>' + esc(k) + '</span><div class="b"><i style="width:' + (obj[k] / max * 100) + '%"></i></div><b>' + obj[k] + '</b></div>'; }).join('') + '</div>' : '<div class="vacio">Sin datos</div>';
+  }
+
+  /* ---------- Vistas ---------- */
+  function pintar(){
+    if(!datos) { $('main').innerHTML = '<div class="vacio">Cargando…</div>'; return; }
+    var f = { resumen:vResumen, reservas:vReservas, turnos:vTurnos, visitas:vVisitas, talleres:vTalleres, ensayos:vEnsayos, elencos:vElencos, sugerencias:vSugerencias }[tab];
+    $('main').innerHTML = f(); enlazarFecha(); enlazarAcciones();
+  }
+  function reservasDelDia(){ return datos.reservas.filter(function(r){ return r.fecha === fecha && r.estado === 'activa'; }); }
+
+  function vResumen(){
+    var vis = delDia(datos.visitas, 'inicio'), res = reservasDelDia(), esp = datos.turnos.filter(function(t){ return t.estado === 'espera'; });
+    var ahora = new Date(), hAct = ahora.getHours(), enCurso = fecha === U.iso(U.hoy()) ? res.filter(function(r){ return +r.hora === hAct; }) : [];
+    var motivos = {}, porHora = {}, porEspacio = {};
+    vis.forEach(function(v){ (v.motivos.length ? v.motivos : ['Solo se identificó']).forEach(function(m){ motivos[m] = (motivos[m] || 0) + 1; }); var h = U.pad2(new Date(v.inicio).getHours()) + ':00'; porHora[h] = (porHora[h] || 0) + 1; });
+    res.forEach(function(r){ var e = U.espacio(r.espacio); var n = e ? e.nombre : r.espacio; porEspacio[n] = (porEspacio[n] || 0) + 1; });
+    var nuevas = datos.reservas.filter(function(r){ return U.iso(new Date(r.creado)) === fecha; }).length;
+    var insc = datos.inscripciones.filter(function(r){ return U.iso(new Date(r.creado)) === fecha && r.estado === 'activa'; }).length;
+    return barraFecha() + '<div class="kpis">' +
+      '<div class="kpi"><b>' + vis.length + '</b><span>visitas al módulo</span></div>' +
+      '<div class="kpi"><b>' + res.length + '</b><span>reservas para este día</span></div>' +
+      '<div class="kpi"><b>' + nuevas + '</b><span>reservas creadas este día</span></div>' +
+      '<div class="kpi"><b>' + insc + '</b><span>inscripciones a talleres</span></div>' +
+      '<div class="kpi"><b>' + esp.length + '</b><span>turnos en espera ahora</span></div>' +
+      '<div class="kpi"><b>' + enCurso.length + '</b><span>reservas en curso ahora</span></div></div>' +
+      '<div class="grid2"><div class="card"><h3>¿Por qué se acercan?</h3>' + barras(motivos) + '</div>' +
+      '<div class="card"><h3>Visitas por hora</h3>' + barras(porHora) + '</div>' +
+      '<div class="card"><h3>Reservas por espacio</h3>' + barras(porEspacio) + '</div></div>';
+  }
+
+  function vReservas(){
+    var res = reservasDelDia().sort(function(a, b){ return a.hora - b.hora; }), canc = datos.reservas.filter(function(r){ return r.fecha === fecha && r.estado === 'cancelada'; }).length;
+    var porEsp = {};
+    res.forEach(function(r){ (porEsp[r.espacio] = porEsp[r.espacio] || []).push(r); });
+    var html = barraFecha() + '<p style="color:var(--gris);margin-top:-4px">' + res.length + ' reservas activas' + (canc ? ' · ' + canc + ' canceladas' : '') + ' · marca la asistencia cuando lleguen (tolerancia ' + C.TOLERANCIA_MIN + ' min).</p>';
+    if(!res.length) return html + '<div class="card vacio">No hay reservas para este día.</div>';
+    return html + Object.keys(porEsp).map(function(id){
+      var e = U.espacio(id);
+      return '<div class="card"><h3>' + esc(e ? e.nombre : id) + '</h3>' + porEsp[id].map(function(r){
+        var ac = r.acompanantes.filter(function(a){ return a.estado !== 'salio'; });
+        var st = r.asistencia === 'llego' ? '<span class="etq ok">Llegó</span>' : r.asistencia === 'no_llego' ? '<span class="etq er">No llegó</span>' : '<span class="etq">Pendiente</span>';
+        return '<div class="bloque"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">' +
+          '<div><span class="h">' + U.rangoHora(+r.hora) + '</span> · <code>' + esc(r.codigo) + '</code> ' + st + '<br>' + persona(r.titular) +
+          (ac.length ? '<br><small>Acompañantes: ' + ac.map(function(a){ return (CORTO[a.tipo] || a.tipo) + ' ' + esc(a.doc); }).join(', ') + '</small>' : '') + '</div>' +
+          '<div style="display:flex;gap:6px"><button class="mini ok" data-as="' + esc(r.codigo) + '|llego" type="button">Llegó</button><button class="mini er" data-as="' + esc(r.codigo) + '|no_llego" type="button">No llegó</button></div></div></div>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+
+  function vTurnos(){
+    var esp = datos.turnos.filter(function(t){ return t.estado === 'espera'; }), at = datos.turnos.filter(function(t){ return t.estado === 'atendiendo'; });
+    var hechos = datos.turnos.filter(function(t){ return t.estado === 'atendido' && U.iso(new Date(t.creado)) === U.iso(U.hoy()); });
+    function fila(t, botones){ return '<tr><td><b class="turno-grande" style="font-size:22px">' + esc(t.numero) + '</b></td><td>' + persona(t.persona) + '</td><td><span class="etq o">' + esc(t.tema) + '</span></td><td>' + hora(t.creado) + '</td><td>' + botones + '</td></tr>'; }
+    return '<div class="grid2"><div class="card"><h3>Atendiendo ahora</h3>' + (at.length ? '<div class="tw"><table>' + at.map(function(t){ return fila(t, '<button class="mini ok" data-tu="' + esc(t.numero) + '|atendido" type="button">Finalizar</button>'); }).join('') + '</table></div>' : '<div class="vacio">Nadie en atención.</div>') + '</div>' +
+      '<div class="card"><h3>En espera (' + esp.length + ')</h3>' + (esp.length ? '<div class="tw"><table><tr><th>Turno</th><th>Persona</th><th>Tema</th><th>Hora</th><th></th></tr>' + esp.map(function(t){ return fila(t, '<button class="mini o" data-tu="' + esc(t.numero) + '|atendiendo" type="button">Llamar</button>'); }).join('') + '</table></div>' : '<div class="vacio">No hay turnos en espera.</div>') + '</div></div>' +
+      '<div class="card"><h3>Atendidos hoy: ' + hechos.length + '</h3></div>';
+  }
+
+  function vVisitas(){
+    var vis = delDia(datos.visitas, 'inicio').slice().reverse();
+    return barraFecha() + '<div class="card"><h3>' + vis.length + ' personas se acercaron al módulo</h3>' + (vis.length ? '<div class="tw"><table><tr><th>Hora</th><th>Persona</th><th>Qué consultó</th><th>Cómo terminó</th></tr>' +
+      vis.map(function(v){
+        var c = v.cierre || 'En curso', cls = /Inactividad/.test(c) ? 'o' : /sin terminar/.test(c) ? 'er' : c === 'Terminó' ? 'ok' : '';
+        return '<tr><td>' + hora(v.inicio) + (v.fin ? '–' + hora(v.fin) : '') + '</td><td>' + (v.nombre ? persona(v) : '<i style="color:var(--gris)">Sin nombre</i><br><small style="color:var(--gris)">' + (CORTO[v.tipo] || v.tipo) + ' ' + esc(v.doc) + '</small>') + '</td><td>' +
+          (v.motivos.length ? v.motivos.map(function(m){ return '<span class="etq">' + esc(m) + '</span>'; }).join('') : '<span class="etq">Solo se identificó</span>') + '</td><td><span class="etq ' + cls + '">' + esc(c) + '</span></td></tr>';
+      }).join('') + '</table></div>' : '<div class="vacio">Sin visitas este día.</div>') + '</div>';
+  }
+
+  function vTalleres(){
+    var act = datos.inscripciones.filter(function(i){ return i.estado === 'activa'; }), g = {};
+    act.forEach(function(i){ (g[i.titulo] = g[i.titulo] || []).push(i); });
+    var ks = Object.keys(g);
+    return '<div class="card"><h3>Inscripciones activas: ' + act.length + '</h3>' + barras(ks.reduce(function(o, k){ o[k] = g[k].length; return o; }, {})) + '</div>' +
+      ks.map(function(k){ return '<div class="card"><h3>' + esc(k) + ' (' + g[k].length + ')</h3><div class="tw"><table><tr><th>Persona</th><th>Detalle</th><th>Inscrito</th></tr>' +
+        g[k].map(function(i){ return '<tr><td>' + persona(i.persona) + '</td><td>' + esc(i.detalle) + '</td><td>' + esc(U.fechaCorta(U.iso(new Date(i.creado)))) + ' ' + hora(i.creado) + '</td></tr>'; }).join('') + '</table></div></div>'; }).join('');
+  }
+
+  function vElencos(){
+    var l = datos.intereses.slice().reverse();
+    return '<div class="card"><h3>Interesados en audiciones: ' + l.length + '</h3>' + (l.length ? '<div class="tw"><table><tr><th>Elenco</th><th>Persona</th><th>Celular</th><th>Fecha</th></tr>' +
+      l.map(function(i){ return '<tr><td><span class="etq az">' + esc(i.elenco) + '</span></td><td>' + persona(i.persona) + '</td><td>' + esc(i.celular || '—') + '</td><td>' + esc(U.fechaCorta(U.iso(new Date(i.creado)))) + '</td></tr>'; }).join('') + '</table></div>' : '<div class="vacio">Aún no hay interesados.</div>') + '</div>';
+  }
+
+  function vSugerencias(){
+    var l = datos.sugerencias.slice().reverse();
+    return '<div class="card"><h3>Mensajes: ' + l.length + '</h3>' + (l.length ? l.map(function(s){
+      return '<div class="bloque"><span class="etq ' + (s.categoria === 'Reclamo' ? 'er' : s.categoria === 'Felicitación' ? 'ok' : 'o') + '">' + esc(s.categoria) + '</span> <small style="color:var(--gris)">' + esc(U.fechaCorta(U.iso(new Date(s.creado)))) + ' ' + hora(s.creado) + ' · ' + esc(s.persona ? s.persona.nombre : '') + '</small><p style="margin:6px 0 0">' + esc(s.texto) + '</p></div>';
+    }).join('') : '<div class="vacio">Sin mensajes.</div>') + '</div>';
+  }
+
+  /* ---------- Ensayos (asistencia con firma) ---------- */
+  var firmas = {};   // fecha -> lista con firmas (se pide aparte para no cargar imágenes en cada actualización)
+  function cargarFirmas(f){
+    if(firmas[f] && firmas[f].n === ensayosDe(f).length) return;
+    firmas[f] = { n: ensayosDe(f).length, lista: null };
+    M.api('panel.ensayo', { token:token, fecha:f }).then(function(r){ if(r.ok){ firmas[f].lista = r.datos; if(tab === 'ensayos' && fecha === f) pintar(); } });
+  }
+  function ensayosDe(f){ return (datos.ensayos || []).filter(function(e){ return e.fecha === f; }); }
+  function firmaDe(id){ var l = firmas[fecha] && firmas[fecha].lista; if(!l) return null; var x = l.filter(function(e){ return e.id === id; })[0]; return x ? x.firma : null; }
+  function vEnsayos(){
+    var lista = ensayosDe(fecha), g = {};
+    cargarFirmas(fecha);
+    lista.forEach(function(e){ (g[e.elencoId] = g[e.elencoId] || { nombre:e.elenco, filas:[] }).filas.push(e); });
+    var html = barraFecha() + '<p style="color:var(--gris);margin-top:-4px">Integrantes y docentes firman su asistencia en la pantalla de autoservicio (Elencos → Registrar mi asistencia).</p>';
+    if(!lista.length) return html + '<div class="card vacio">Nadie registró asistencia a ensayos este día.</div>';
+    return html + Object.keys(g).map(function(id){
+      var filas = g[id].filas.slice().sort(function(a, b){ return (a.rol === 'Docente' ? 0 : 1) - (b.rol === 'Docente' ? 0 : 1) || a.persona.nombre.localeCompare(b.persona.nombre); });
+      var doc = filas.filter(function(f){ return f.rol === 'Docente'; }).length;
+      return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">' + esc(g[id].nombre) + '</h3>' +
+        '<button class="mini o" data-word="' + esc(id) + '" type="button">Descargar Word con firmas</button></div>' +
+        '<p style="color:var(--gris);margin:6px 0 4px">' + doc + (doc === 1 ? ' docente' : ' docentes') + ' · ' + (filas.length - doc) + ' integrantes</p>' +
+        '<div class="tw"><table><tr><th>#</th><th>Nombres y apellidos</th><th>Rol</th><th>Documento</th><th>Hora</th><th>Firma</th></tr>' +
+        filas.map(function(f, i){
+          var fi = firmaDe(f.id);
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(f.persona.nombre) + '</td><td><span class="etq ' + (f.rol === 'Docente' ? 'az' : 'o') + '">' + esc(f.rol) + '</span></td><td>' + (CORTO[f.persona.tipo] || '') + ' ' + esc(f.persona.doc) + '</td><td>' + hora(f.creado) + '</td><td>' +
+            (fi ? '<img class="firma-img" src="' + esc(fi) + '" alt="Firma de ' + esc(f.persona.nombre) + '">' : '<small style="color:var(--gris)">cargando…</small>') + '</td></tr>';
+        }).join('') + '</table></div></div>';
+    }).join('');
+  }
+
+  /* Word (.docx) sin librerías: un .docx es un ZIP con archivos XML */
+  var enc = new TextEncoder();
+  var CRC = (function(){ var t = new Uint32Array(256); for(var n = 0; n < 256; n++){ var c = n; for(var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u){ var c = 0xFFFFFFFF; for(var i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function crearZip(archivos){
+    var partes = [], central = [], off = 0, d = new Date();
+    var hh = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), ff = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    archivos.forEach(function(f){
+      var nm = enc.encode(f.nombre), da = typeof f.datos === 'string' ? enc.encode(f.datos) : f.datos, crc = crc32(da);
+      var h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, hh, true); h.setUint16(12, ff, true);
+      h.setUint32(14, crc, true); h.setUint32(18, da.length, true); h.setUint32(22, da.length, true); h.setUint16(26, nm.length, true);
+      partes.push(new Uint8Array(h.buffer), nm, da);
+      var c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, hh, true); c.setUint16(14, ff, true);
+      c.setUint32(16, crc, true); c.setUint32(20, da.length, true); c.setUint32(24, da.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+      central.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + da.length;
+    });
+    var tam = central.reduce(function(s, x){ return s + x.length; }, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, archivos.length, true); e.setUint16(10, archivos.length, true); e.setUint32(12, tam, true); e.setUint32(16, off, true);
+    return new Blob(partes.concat(central, [new Uint8Array(e.buffer)]), { type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  }
+  function xe(s){ return String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function wr(t, o){ o = o || {}; return '<w:r><w:rPr>' + (o.b ? '<w:b/>' : '') + (o.c ? '<w:color w:val="' + o.c + '"/>' : '') + (o.sz ? '<w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/>' : '') + '</w:rPr><w:t xml:space="preserve">' + xe(t) + '</w:t></w:r>'; }
+  function wp(runs, o){ o = o || {}; return '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + '<w:spacing w:before="' + (o.antes || 0) + '" w:after="' + (o.despues || 0) + '"/>' + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + '</w:pPr>' + runs + '</w:p>'; }
+  function wimg(rid, id, w, h){ var E = 9525; return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + w * E + '" cy="' + h * E + '"/><wp:docPr id="' + id + '" name="Firma ' + id + '"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="' + id + '" name="firma' + id + '.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="' + rid + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + w * E + '" cy="' + h * E + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'; }
+  function bytes(dataUrl){ var b = atob(String(dataUrl).split(',')[1] || ''), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function docxEnsayo(elenco, f, filas){
+    var ANCHO = 11906 - 2000, pct = [6, 36, 15, 20, 23], cols = pct.map(function(x){ return Math.round(ANCHO * x / 100); });
+    var borde = function(t){ return '<w:' + t + ' w:val="single" w:sz="4" w:space="0" w:color="BBBBBB"/>'; };
+    var celda = function(cont, i, cab){ return '<w:tc><w:tcPr><w:tcW w:w="' + cols[i] + '" w:type="dxa"/>' + (cab ? '<w:shd w:val="clear" w:color="auto" w:fill="FF6B00"/>' : '') + '<w:vAlign w:val="center"/></w:tcPr>' + cont + '</w:tc>'; };
+    var txt = function(t, i, cab){ return celda(wp(wr(t, cab ? { b:true, c:'FFFFFF', sz:20 } : { sz:20 }), { jc:(cab || i === 0) ? 'center' : 'left' }), i, cab); };
+    var rels = [], medios = [];
+    var cab = '<w:tr><w:trPr><w:cantSplit/><w:tblHeader/><w:trHeight w:val="420"/></w:trPr>' + ['N°', 'Nombres y apellidos', 'Rol', 'Documento', 'Firma'].map(function(t, i){ return txt(t, i, true); }).join('') + '</w:tr>';
+    var cuerpoT = filas.map(function(r, i){
+      var rid = 'rIdF' + (i + 1); rels.push('<Relationship Id="' + rid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/firma' + (i + 1) + '.png"/>');
+      medios.push({ nombre:'word/media/firma' + (i + 1) + '.png', datos:bytes(r.firma) });
+      return '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="700"/></w:trPr>' + txt(i + 1, 0) + txt(r.persona.nombre, 1) + txt(r.rol, 2) + txt((CORTO[r.persona.tipo] || '') + ' ' + r.persona.doc, 3) +
+        celda(wp(wimg(rid, i + 1, 114, 38), { jc:'center' }), 4) + '</w:tr>';
+    }).join('');
+    var nDoc = filas.filter(function(r){ return r.rol === 'Docente'; }).length;
+    var cuerpo = wp(wr('AUTÓNOMA MATCH · ARTE Y CULTURA', { b:true, c:'FF6B00', sz:20 })) + wp(wr('Registro de asistencia a ensayo', { b:true, sz:34 }), { despues:80 }) +
+      wp(wr(elenco, { b:true, sz:26 }), { despues:60 }) +
+      wp(wr('Fecha: ' + U.fechaLarga(f) + ' de ' + f.slice(0, 4), { sz:20, c:'555555' })) + wp(wr('Docentes: ' + nDoc + ' · Integrantes: ' + (filas.length - nDoc) + ' · Total: ' + filas.length, { sz:20, c:'555555' })) +
+      wp('', { despues:160 }) +
+      '<w:tbl><w:tblPr><w:tblW w:w="' + ANCHO + '" w:type="dxa"/><w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(borde).join('') + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+      '<w:tblGrid>' + cols.map(function(c){ return '<w:gridCol w:w="' + c + '"/>'; }).join('') + '</w:tblGrid>' + cab + cuerpoT + '</w:tbl>' +
+      wp('', { antes:900, keep:true }) + wp(wr('_______________________________', { sz:20 }), { jc:'center', keep:true }) + wp(wr('Visto bueno del Servicio Cultural', { sz:18, c:'555555' }), { jc:'center' });
+    var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    return crearZip([
+      { nombre:'[Content_Types].xml', datos:X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>' },
+      { nombre:'_rels/.rels', datos:X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>' },
+      { nombre:'word/document.xml', datos:X + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>' + cuerpo + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="600" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>' },
+      { nombre:'word/styles.xml', datos:X + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="es-PE"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>' },
+      { nombre:'word/_rels/document.xml.rels', datos:X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdEst" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' + rels.join('') + '</Relationships>' }
+    ].concat(medios));
+  }
+  function descargarWord(elencoId){
+    M.api('panel.ensayo', { token:token, fecha:fecha }).then(function(r){
+      if(!r.ok) return alert(r.error);
+      var filas = r.datos.filter(function(e){ return e.elencoId === elencoId; })
+        .sort(function(a, b){ return (a.rol === 'Docente' ? 0 : 1) - (b.rol === 'Docente' ? 0 : 1) || a.persona.nombre.localeCompare(b.persona.nombre); });
+      if(!filas.length) return;
+      var nombre = ('Asistencia_ensayo_' + filas[0].elenco + '_' + fecha).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '_') + '.docx';
+      var a = document.createElement('a'); a.href = URL.createObjectURL(docxEnsayo(filas[0].elenco, fecha, filas)); a.download = nombre;
+      document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    });
+  }
+
+  function enlazarAcciones(){
+    document.querySelectorAll('[data-word]').forEach(function(b){ b.onclick = function(){ descargarWord(b.dataset.word); }; });
+    document.querySelectorAll('[data-as]').forEach(function(b){ b.onclick = function(){ var p = b.dataset.as.split('|'); M.api('panel.asistencia', { token:token, codigo:p[0], estado:p[1] }).then(refrescar); }; });
+    document.querySelectorAll('[data-tu]').forEach(function(b){ b.onclick = function(){ var p = b.dataset.tu.split('|'); M.api('panel.turno', { token:token, numero:p[0], estado:p[1] }).then(refrescar); }; });
+  }
+})();
+</script>
+</body>
+</html>

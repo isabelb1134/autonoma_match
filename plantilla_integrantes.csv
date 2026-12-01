@@ -1,0 +1,4 @@
+tipo_doc,doc,nombre,elenco_id,rol,activo
+DNI,12345678,Nombre Apellido Apellido,marinera,Integrante,SI
+DNI,87654321,Nombre Apellido Apellido,folklore,Docente,SI
+CE,001234567,Nombre Apellido Apellido,moderna,Integrante,SI
