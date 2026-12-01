@@ -196,6 +196,13 @@
   .firma-caja canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:1.2rem}
   .firma-guia{position:absolute;left:2rem;right:2rem;bottom:22%;border-bottom:2px solid #E6DCD3;pointer-events:none}
   .firma-hint{position:absolute;inset:0;display:grid;place-items:center;color:#B4AAA2;font-size:1.2rem;font-weight:600;pointer-events:none}
+  .guia{display:grid;grid-template-columns:minmax(0,1fr) 22rem;gap:1.3rem;align-items:start}
+  .guia-qr{position:sticky;top:0}
+  .guia-paso{display:flex;gap:1rem;margin-bottom:1rem;align-items:flex-start}
+  .guia-paso p{margin:.3rem 0 0;color:var(--gris);line-height:1.4}
+  .guia-paso img{display:block;width:100%;height:auto;margin-top:.8rem;border-radius:.8rem;border:1px solid var(--linea)}
+  .guia-n{width:2.6rem;height:2.6rem;border-radius:50%;background:var(--o);color:#fff;display:grid;place-items:center;font-weight:900;font-size:1.2rem;flex:none}
+  @media (orientation:portrait){ .guia{grid-template-columns:1fr} .guia-qr{position:static;order:-1} }
   /* Vista móvil (al escanear el QR) */
   body.movil{overflow:auto} body.movil .app{height:auto;min-height:100dvh}
   @media (orientation:portrait){ .mosaico{grid-template-columns:repeat(auto-fill,minmax(13rem,1fr))} }
@@ -220,6 +227,7 @@
 </div>
 
 <script src="comun.js"></script>
+<script src="guia.js"></script>
 <script>
 (function(){
   'use strict';
@@ -460,7 +468,7 @@
 
   function iniciarSesion(persona, elencos){
     // elencos: solo llega con datos si el documento está en la lista de integrantes/docentes
-    S = { persona: persona, visitaId: 'V' + U.codigo(8), motivos: [], elencos: (elencos || []).filter(function(e){ return M.ELENCOS.some(function(x){ return x.id === e.id; }); }) };
+    S = { persona: persona, visitaId: 'V' + U.codigo(8), motivos: [], elencos: (elencos || []).filter(function(e){ return !!M.grupo(e.id); }) };
     borrador = null;
     M.api('visita.iniciar', { id:S.visitaId, tipo:persona.tipo, doc:persona.doc, nombre:persona.nombre });
     aMenu();
@@ -479,12 +487,12 @@
     { id:'sugerencias', ic:'idea', t:'Sugerencias y reclamos', d:'Cuéntanos cómo mejorar', fn:function(){ pantallaSugerencias(); } }
   ];
   var MOTIVO = { reservar:'Reservar espacio', talleres:'Talleres y experiencias', mis:'Mis reservas', espacios:'Información de espacios', elencos:'Elencos',
-    reglas:'Reglamento y preguntas', llegar:'Cómo llegar', turno:'Hablar con una persona', sugerencias:'Sugerencias y reclamos', ensayo:'Asistencia a ensayo' };
+    reglas:'Reglamento y preguntas', llegar:'Cómo llegar', turno:'Hablar con una persona', sugerencias:'Sugerencias y reclamos', ensayo:'Asistencia a ensayo o entrenamiento' };
 
   function pantallaMenu(){
     pintar(encabezado('', '¡Hola, ' + esc(nombreCorto()) + '! ¿En qué te ayudamos?', 'Toca una opción. Puedes volver aquí con el botón «Menú».') +
       (S.elencos.length ? '<button class="tile prim" id="ensayoMenu" type="button" style="width:100%;min-height:auto;flex-direction:row;align-items:center;gap:1.2rem;padding:.9rem 1.5rem;margin-bottom:.8rem">' +
-        '<div class="ic">' + ic('reglas') + '</div><div style="flex:1"><b>Firmar mi asistencia al ensayo</b><br><span>' + esc(nombresElencos()) + '</span></div>' + ic('flecha') + '</button>' : '') +
+        '<div class="ic">' + ic('reglas') + '</div><div style="flex:1"><b>Firmar mi asistencia ' + (S.elencos.every(function(e){ return M.grupo(e.id).tipo === 'equipo'; }) ? 'al entrenamiento' : S.elencos.some(function(e){ return M.grupo(e.id).tipo === 'equipo'; }) ? '(ensayo o entrenamiento)' : 'al ensayo') + '</b><br><span>' + esc(nombresElencos()) + '</span></div>' + ic('flecha') + '</button>' : '') +
       '<div class="mosaico menu' + (S.elencos.length ? ' compacto' : '') + '">' + OPCIONES.map(function(o){
         return '<button class="tile grande' + (o.prim ? ' prim' : '') + '" data-op="' + o.id + '" type="button"><div class="ic">' + ic(o.ic) + '</div><b>' + o.t + '</b><span>' + o.d + '</span></button>';
       }).join('') + '</div>');
@@ -499,12 +507,15 @@
     var grupos = {};
     M.ESPACIOS.filter(function(e){ return e.reservable; }).forEach(function(e){ (grupos[e.grupo] = grupos[e.grupo] || []).push(e); });
     pintar(encabezado('Reservar · 1 de 5', '¿Qué espacio quieres reservar?', 'Turnos de ' + C.DURACION_MIN + ' minutos · reserva con mínimo ' + C.ANTICIPACION_MIN_DIAS + ' días de anticipación · máximo ' + C.MAX_RESERVAS_SEMANA + ' por semana.') +
+      (window.GUIA_CAMPUS ? '<button class="tile" id="verGuia" type="button" style="width:100%;min-height:auto;flex-direction:row;align-items:center;gap:1.2rem;padding:1rem 1.4rem;border-color:#C9D7F6;background:var(--azul-suave)">' +
+        '<div class="ic" style="background:#fff;color:var(--azul)">' + ic('pc') + '</div><div style="flex:1"><b>¿Prefieres reservar en el Campus Virtual?</b><br><span>Mira la ruta paso a paso y llévatela en tu celular con un QR. Las reservas se hacen desde una computadora.</span></div>' + ic('flecha') + '</button>' : '') +
       Object.keys(grupos).map(function(g){
         return '<div class="grupo-t">' + esc(g) + '</div><div class="mosaico">' + grupos[g].map(function(e){
           return '<button class="tile" data-e="' + e.id + '" type="button"><div class="ic">' + ic(e.icono) + '</div><b>' + esc(e.nombre) + '</b><span>' + esc(e.resumen) + '</span><span class="etq">' + etiquetaPersonas(e) + '</span></button>';
         }).join('') + '</div>';
       }).join(''));
     enlazar({ '[data-e]': function(el){ var e = U.espacio(el.dataset.e); ir(function(){ pantallaReservar2(e); }); } });
+    if($('verGuia')) $('verGuia').onclick = function(){ ir(pantallaGuiaCampus); };
   }
 
   function pantallaReservar2(e){
@@ -606,10 +617,14 @@
     };
   }
 
-  function urlReserva(codigo){
-    var base = location.protocol.indexOf('http') === 0 ? location.origin + location.pathname : 'https://<tu-usuario>.github.io/autonoma-match/';
-    return base + '?r=' + codigo;
+  // Dirección pública de la página (para los QR). En la computadora, antes de subir a GitHub, no existe todavía.
+  function basePublica(){
+    if(C.URL_PUBLICA) return C.URL_PUBLICA.replace(/\/?$/, '/');
+    if(location.protocol.indexOf('http') === 0) return location.origin + location.pathname.replace(/[^\/]*$/, '');
+    return '';
   }
+  function urlReserva(codigo){ return (basePublica() || 'https://TU-USUARIO.github.io/autonoma-match/') + '?r=' + codigo; }
+  function urlGuia(){ return (basePublica() || 'https://TU-USUARIO.github.io/autonoma-match/') + 'guia-reserva.html'; }
   function pantallaReservaLista(r, nueva){
     var e = U.espacio(r.espacio);
     pintar('<div class="exito">' + (nueva ? '<div class="check">' + ic('check') + '</div><h1 class="t">¡Reserva confirmada!</h1><p class="sub">Toma una foto del código QR o anota tu código.</p>' : '<h1 class="t">Tu reserva</h1>') +
@@ -807,7 +822,7 @@
   /* ===================== 7. Elencos ===================== */
   function pantallaElencos(){
     pintar(encabezado('Arte y cultura', 'Elencos de la Autónoma', 'Las audiciones abren al inicio de cada ciclo. Déjanos tu número y te avisamos.') +
-      (!S.elencos.length ? '' : '<div class="mosaico" style="margin-bottom:1rem"><button class="tile prim" id="ensayo" type="button" style="grid-column:1/-1;min-height:auto;flex-direction:row;align-items:center;gap:1.2rem;padding:1.3rem 1.5rem">' +
+      (!S.elencos.some(function(e){ return M.grupo(e.id).tipo !== 'equipo'; }) ? '' : '<div class="mosaico" style="margin-bottom:1rem"><button class="tile prim" id="ensayo" type="button" style="grid-column:1/-1;min-height:auto;flex-direction:row;align-items:center;gap:1.2rem;padding:1.3rem 1.5rem">' +
         '<div class="ic">' + ic('reglas') + '</div><div><b>Firmar mi asistencia al ensayo</b><br><span>' + esc(nombresElencos()) + '</span></div></button></div>') +
       '<div class="grupo-t">Conoce los elencos</div><div class="mosaico">' + M.ELENCOS.map(function(x){
         return '<button class="tile grande" data-el="' + x.id + '" type="button"><div class="ic">' + ic(x.icono) + '</div><b>' + esc(x.nombre) + '</b><span>' + esc(x.descripcion) + '</span></button>';
@@ -820,20 +835,23 @@
      Solo para documentos que están en la lista de integrantes/docentes.
      El servidor vuelve a comprobar la lista antes de guardar. */
   function fechaHoyTxt(){ return '<span class="cap">' + esc(U.fechaLarga(U.iso(U.hoy()))) + '</span>'; }
-  function elencoDe(id){ return M.ELENCOS.filter(function(x){ return x.id === id; })[0]; }
+  function elencoDe(id){ return M.grupo(id); }
+  function actividadDe(x){ return x && x.tipo === 'equipo' ? 'entrenamiento' : 'ensayo'; }
   function nombresElencos(){ return S.elencos.map(function(e){ var x = elencoDe(e.id); return (x ? x.nombre : e.id) + ' (' + e.rol.toLowerCase() + ')'; }).join(' · '); }
   function pantallaEnsayo1(){
     if(!S || !S.elencos.length) return aMenu();   // seguridad: sin lista, sin acceso
     if(S.elencos.length === 1){ var u = S.elencos[0]; return pantallaEnsayo3(elencoDe(u.id), u.rol); }
-    pintar(encabezado('Elencos · asistencia a ensayo', '¿A qué ensayo viniste hoy?', fechaHoyTxt()) +
+    var tipos = S.elencos.map(function(e){ return actividadDe(elencoDe(e.id)); });
+    var pregunta = tipos.indexOf('ensayo') < 0 ? '¿A qué entrenamiento viniste hoy?' : tipos.indexOf('entrenamiento') < 0 ? '¿A qué ensayo viniste hoy?' : '¿A qué ensayo o entrenamiento viniste hoy?';
+    pintar(encabezado('Asistencia', pregunta, fechaHoyTxt()) +
       '<div class="mosaico">' + S.elencos.map(function(e){
         var x = elencoDe(e.id);
-        return '<button class="tile grande" data-el="' + esc(e.id) + '" type="button"><div class="ic">' + ic(x.icono) + '</div><b>' + esc(x.nombre) + '</b><span class="etq ' + (e.rol === 'Docente' ? 'az' : '') + '">' + esc(e.rol) + '</span></button>';
+        return '<button class="tile grande" data-el="' + esc(e.id) + '" type="button"><div class="ic">' + ic(x.icono) + '</div><b>' + esc(x.nombre) + '</b><span>' + (x.tipo === 'equipo' ? 'Entrenamiento' : 'Ensayo') + '</span><span class="etq ' + (e.rol === 'Docente' ? 'az' : '') + '">' + esc(e.rol) + '</span></button>';
       }).join('') + '</div>');
     enlazar({ '[data-el]': function(el){ var e = S.elencos.filter(function(z){ return z.id === el.dataset.el; })[0]; ir(function(){ pantallaEnsayo3(elencoDe(e.id), e.rol); }); } });
   }
   function pantallaEnsayo3(x, rol){
-    pintar(encabezado(esc(x.nombre) + ' · ' + esc(rol), 'Firma tu asistencia', fechaHoyTxt()) +
+    pintar(encabezado(esc(x.nombre) + ' · ' + esc(rol), 'Firma tu asistencia al ' + actividadDe(x), fechaHoyTxt()) +
       '<div class="card" style="max-width:62rem;padding:1rem 1.3rem"><div class="dato" style="border:0;padding:0">' + ic('persona') +
         '<div><small>' + esc(rol) + '</small><b>' + esc(S.persona.nombre) + '</b> · ' + DOCS[S.persona.tipo].corto + ' ' + esc(U.ocultarDoc(S.persona.doc)) + '</div></div></div>' +
       '<div class="firma-caja"><canvas id="lienzo" aria-label="Recuadro para firmar"></canvas><div class="firma-guia"></div><div class="firma-hint" id="fHint">Firma aquí con tu dedo</div></div>' +
@@ -933,7 +951,31 @@
   function pantallaReglas(){
     pintar(encabezado('Información', 'Reglamento y preguntas frecuentes') +
       '<div class="fila"><div class="card col"><b>Política de uso de Autónoma Match</b><ul class="lista">' + M.REGLAMENTO.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
-      '<div class="col">' + M.PREGUNTAS.map(function(p){ return '<details><summary>' + esc(p[0]) + '</summary><p>' + esc(p[1]) + '</p></details>'; }).join('') + '</div></div>');
+      '<div class="col">' + M.PREGUNTAS.map(function(p){ return '<details><summary>' + esc(p[0]) + '</summary><p>' + esc(p[1]) + '</p></details>'; }).join('') + '</div></div>' +
+      (window.GUIA_CAMPUS ? '<div class="acciones"><button class="btn az grande" id="verGuia" type="button">' + ic('pc') + 'Cómo reservar en el Campus Virtual</button></div>' : ''));
+    if($('verGuia')) $('verGuia').onclick = function(){ ir(pantallaGuiaCampus); };
+  }
+
+  /* ===================== 8b. Guía: cómo reservar en el Campus Virtual =====================
+     Pasos con capturas anotadas (guia.js) y un QR que abre guia-reserva.html en el celular. */
+  function pantallaGuiaCampus(){
+    var G = window.GUIA_CAMPUS; if(!G) return aMenu();
+    motivo('Guía para reservar en el Campus');
+    var url = urlGuia(), previa = !basePublica();
+    pintar(encabezado('Reservar en el Campus Virtual', 'Cómo reservar desde el Campus', 'Sigue estos pasos en virtual.autonoma.edu.pe.') +
+      '<div class="guia">' +
+        '<div class="guia-pasos">' + G.pasos.map(function(p, i){
+          return '<div class="card guia-paso"><div class="guia-n">' + (i + 1) + '</div><div style="flex:1;min-width:0"><b>' + esc(p.t) + '</b><p>' + esc(p.d) + '</p>' +
+            (p.img ? '<img src="' + p.img + '" alt="Captura del paso ' + (i + 1) + ': ' + esc(p.t) + '">' : '') + '</div></div>';
+        }).join('') +
+        '<div class="card"><b>Reglas que revisa el campus</b><ul class="lista">' + G.reglas.map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ul><p class="nota">' + esc(G.ayuda) + '</p></div></div>' +
+        '<aside class="guia-qr"><div class="card" style="text-align:center">' +
+          '<div class="nota" style="margin:0 0 1rem;text-align:left;display:flex;gap:.7rem;align-items:flex-start">' + ic('pc') + '<span><b>Las reservas se hacen desde una computadora.</b> ' + esc(G.recomendacion.replace(/^Lo ideal es reservar desde una computadora: /, '')) + '</span></div>' +
+          '<b style="font-size:1.15rem">Llévate los pasos en tu celular</b><p class="sub" style="margin:.3rem 0 .8rem">Escanéalo y síguelos luego en una computadora</p>' +
+          '<div class="qr">' + M.QR.svg(url, 260) + '</div>' +
+          (previa ? '<p class="sub" style="font-size:.75rem;margin-top:.6rem">Vista previa: el QR funcionará cuando la página esté publicada en GitHub.</p>' : '') +
+        '</div></aside>' +
+      '</div>');
   }
 
   /* ===================== 9. Cómo llegar ===================== */

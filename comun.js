@@ -41,7 +41,8 @@
     // Con Google Sheets el PIN se guarda en el servidor (Propiedades del script), no aquí.
     PIN_DEMO_SHA256: 'e5e9c0c0c4f3e1b3d0a0f2b7b6a6f0e0',   // se recalcula abajo
     MAPA_IMAGEN: '',               // ej.: 'mapa.jpg' (subir la imagen al repositorio)
-    HOJA_URL: ''                   // enlace a la hoja de Google (botón en el panel del personal)
+    HOJA_URL: '',                  // enlace a la hoja de Google (botón en el panel del personal)
+    URL_PUBLICA: ''                // opcional: dirección de GitHub Pages (ej.: 'https://usuario.github.io/autonoma-match/'). Vacío = se detecta sola
   };
 
   /* ---------------------------------------------------------- 2. CONTENIDO */
@@ -92,6 +93,14 @@
       ensayos: 'Por confirmar', audiciones: 'Al inicio de cada ciclo' }
   ];
 
+  // Equipos deportivos: firman asistencia a entrenamientos igual que los elencos a ensayos
+  var EQUIPOS = [
+    { id: 'voley-masculino', nombre: 'Vóley Masculino', icono: 'balon', tipo: 'equipo' },
+    { id: 'voley-femenino', nombre: 'Vóley Femenino', icono: 'balon', tipo: 'equipo' },
+    { id: 'futbol-masculino', nombre: 'Fútbol Masculino', icono: 'cancha', tipo: 'equipo' },
+    { id: 'futbol-femenino', nombre: 'Fútbol Femenino', icono: 'cancha', tipo: 'equipo' }
+  ];
+
   var PREGUNTAS = [
     ['¿Quiénes pueden reservar?', 'Estudiantes con matrícula vigente. Las instalaciones también están disponibles para egresados, docentes y colaboradores.'],
     ['¿Con cuánta anticipación reservo?', 'Con mínimo 3 días de anticipación. Puedes reservar hasta 2 veces por semana, fuera de tu horario de clases.'],
@@ -126,7 +135,11 @@
     { tipo: 'DNI', doc: '45678912', nombre: 'Luis Torres Huamán', elenco: 'folklore', rol: 'Integrante' },
     { tipo: 'DNI', doc: '45678912', nombre: 'Luis Torres Huamán', elenco: 'moderna', rol: 'Integrante' },
     { tipo: 'DNI', doc: '09876543', nombre: 'Rosa Medina Paredes', elenco: 'marinera', rol: 'Docente' },
-    { tipo: 'CE', doc: '001234567', nombre: 'Valentina Gómez Ríos', elenco: 'moderna', rol: 'Integrante' }
+    { tipo: 'CE', doc: '001234567', nombre: 'Valentina Gómez Ríos', elenco: 'moderna', rol: 'Integrante' },
+    { tipo: 'DNI', doc: '61616161', nombre: 'Camila Rojas Salas', elenco: 'voley-femenino', rol: 'Integrante' },
+    { tipo: 'DNI', doc: '62626262', nombre: 'Diego Vargas Ponce', elenco: 'futbol-masculino', rol: 'Integrante' },
+    { tipo: 'DNI', doc: '52525252', nombre: 'Jorge Castillo Ramos', elenco: 'futbol-masculino', rol: 'Docente' },
+    { tipo: 'DNI', doc: '52525252', nombre: 'Jorge Castillo Ramos', elenco: 'futbol-femenino', rol: 'Docente' }
   ];
 
   /* ------------------------------------------------------------ Utilidades */
@@ -453,7 +466,7 @@
         if (yaE) return err('Ya registraste tu asistencia a este ensayo hoy.');
         // Solo quien está en la lista del elenco puede firmar; el rol sale de la lista
         var miembro = DEMO_INTEGRANTES.filter(function (x) { return x.elenco === d.elencoId && clavePersona(x) === clavePersona(d.persona); })[0];
-        if (!miembro) return err('No figuras en la lista de este elenco. Acércate al personal del Servicio Cultural.');
+        if (!miembro) return err('No figuras en la lista de este elenco o equipo. Acércate al personal del Servicio Cultural.');
         d.rol = miembro.rol; d.persona = { tipo: d.persona.tipo, doc: d.persona.doc, nombre: miembro.nombre };
         if (!/^data:image\/png;base64,/.test(d.firma || '')) return err('Falta la firma.');
         r = { id: 'E' + codigo(6), creado: new Date().toISOString(), fecha: d.fecha, elencoId: d.elencoId, elenco: d.elenco, rol: d.rol, persona: d.persona, firma: d.firma };
@@ -525,7 +538,8 @@
   }
 
   global.MATCH = {
-    CONFIG: CONFIG, ESPACIOS: ESPACIOS, ELENCOS: ELENCOS, PREGUNTAS: PREGUNTAS, REGLAMENTO: REGLAMENTO,
+    CONFIG: CONFIG, ESPACIOS: ESPACIOS, ELENCOS: ELENCOS, EQUIPOS: EQUIPOS,
+    grupo: function (id) { return ELENCOS.concat(EQUIPOS).filter(function (x) { return x.id === id; })[0] || null; }, PREGUNTAS: PREGUNTAS, REGLAMENTO: REGLAMENTO,
     api: api, cargarContenido: cargarContenido, demo: !CONFIG.API_URL,
     util: { pad2: pad2, iso: iso, deISO: deISO, sumarDias: sumarDias, hoy: hoy, fechaLarga: fechaLarga, fechaCorta: fechaCorta,
       horaTxt: horaTxt, rangoHora: rangoHora, lunesDe: lunesDe, esc: esc, ocultarDoc: ocultarDoc, espacio: espacio, horasDe: horasDe,

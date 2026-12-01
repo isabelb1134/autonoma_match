@@ -6,6 +6,8 @@ Pantalla táctil de autoservicio para el módulo de Autónoma Match, más un pan
 |---|---|
 | `index.html` | Pantalla táctil para estudiantes. También muestra la reserva en el celular al escanear el QR (`?r=CÓDIGO`). |
 | `panel.html` | Panel del personal (computadora o celular), protegido con PIN de 6 dígitos. |
+| `guia-reserva.html` | Guía para reservar en el Campus Virtual, con capturas. La abre el QR de la pantalla. |
+| `guia.js` | Pasos e imágenes de esa guía (los usan la pantalla y `guia-reserva.html`). |
 | `comun.js` | Configuración, contenido (espacios, elencos, preguntas), reglas y conexión con la base de datos. |
 | `plantilla_integrantes.csv` | Plantilla para llenar la lista de integrantes y docentes. |
 | `apps-script/Code.gs` | Servidor en Google Sheets. No se sube a GitHub: se pega en Apps Script. |
@@ -49,7 +51,7 @@ Cada vez que cambies `Code.gs`, ve a **Implementar → Administrar implementacio
 | Intereses | Quién quiere que le avisen de las audiciones de cada elenco. |
 | Sugerencias | Sugerencias, reclamos y felicitaciones. |
 | Ensayos | Asistencia a ensayos de los elencos: elenco, fecha, rol (integrante o docente), documento, nombre y firma (imagen). El panel la descarga en Word. |
-| Integrantes | **Lista de integrantes y docentes de cada elenco.** Solo quienes están aquí ven la opción de firmar asistencia a ensayos, y el servidor rechaza a cualquiera que no esté. Columnas: `tipo_doc` (DNI, CE o PAS), `doc`, `nombre`, `elenco_id` (`marinera`, `folklore` o `moderna`), `rol` (Integrante o Docente) y `activo` (SI o NO). Si alguien está en dos elencos, va en dos filas. Para quitarle el acceso sin borrarlo, pon `activo` = NO. Puedes importar `plantilla_integrantes.csv`. |
+| Integrantes | **Lista de integrantes y docentes de cada elenco y equipo deportivo.** Solo quienes están aquí ven la opción de firmar asistencia a ensayos, y el servidor rechaza a cualquiera que no esté. Columnas: `tipo_doc` (DNI, CE o PAS), `doc`, `nombre`, `elenco_id` (elencos: `marinera`, `folklore`, `moderna`; equipos: `voley-masculino`, `voley-femenino`, `futbol-masculino`, `futbol-femenino`), `rol` (Integrante o Docente) y `activo` (SI o NO). Si alguien está en dos elencos, va en dos filas. Para quitarle el acceso sin borrarlo, pon `activo` = NO. Puedes importar `plantilla_integrantes.csv`. |
 | Espacios / Elencos | **Opcional.** Si las llenas, reemplazan el contenido de `comun.js`. En las columnas `incluye` y `reglas`, separa cada punto con punto y coma (`;`). |
 
 ## 3. Talleres desde Google Calendar
@@ -77,6 +79,9 @@ Los DNI reales van **solo** en la pestaña "Integrantes" de la hoja, nunca en `c
 | DNI 45678912 | Integrante de Folklore y de Danza Moderna |
 | DNI 09876543 | Docente de Marinera |
 | C.E. 001234567 | Integrante de Danza Moderna |
+| DNI 61616161 | Integrante de Vóley Femenino |
+| DNI 62626262 | Integrante de Fútbol Masculino |
+| DNI 52525252 | Docente de Fútbol Masculino y Femenino |
 
 ## 4. Instalar en la pantalla táctil
 
